@@ -48,12 +48,16 @@ jobs:
           binary="castle-${tag}-x86_64-unknown-linux-gnu"
           manifest="configs/fortune5-${tag}.json"
           test -f "${manifest}"
-          echo "tag=${tag}" >> "${GITHUB_OUTPUT}"
-          echo "binary=${binary}" >> "${GITHUB_OUTPUT}"
-          echo "manifest=${manifest}" >> "${GITHUB_OUTPUT}"
-          echo "CASTLE_RELEASE_TAG=${tag}" >> "${GITHUB_ENV}"
-          echo "CASTLE_RELEASE_BINARY=${binary}" >> "${GITHUB_ENV}"
-          echo "CASTLE_RELEASE_MANIFEST=${manifest}" >> "${GITHUB_ENV}"
+          {
+            echo "tag=${tag}"
+            echo "binary=${binary}"
+            echo "manifest=${manifest}"
+          } >> "${GITHUB_OUTPUT}"
+          {
+            echo "CASTLE_RELEASE_TAG=${tag}"
+            echo "CASTLE_RELEASE_BINARY=${binary}"
+            echo "CASTLE_RELEASE_MANIFEST=${manifest}"
+          } >> "${GITHUB_ENV}"
 
           if gh release view "${tag}" >/dev/null 2>&1; then
             echo "release_exists=true" >> "${GITHUB_OUTPUT}"
