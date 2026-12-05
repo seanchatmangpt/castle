@@ -340,7 +340,7 @@ test("verifyReceiptDag: tampered receipt content (mismatched digest) is REFUSED:
 });
 
 test("verifyReceiptDag: invalid signature is REFUSED:INVALID_RECEIPT_SIGNATURE", () => {
-  const { publicKey, privateKey } = generateKeyPairSync("ed25519");
+  const { publicKey } = generateKeyPairSync("ed25519");
   const { privateKey: otherPrivateKey } = generateKeyPairSync("ed25519");
   const publicKeyPem = publicKey.export({ type: "spki", format: "pem" }).toString();
   const otherPrivateKeyPem = otherPrivateKey.export({ type: "pkcs8", format: "pem" }).toString();
