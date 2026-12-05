@@ -189,7 +189,11 @@ function requireBinding(
 }
 
 export class GgenRdfEngine {
-  constructor(readonly runner: GgenCommandRunner = new NodeGgenCommandRunner()) {}
+  readonly runner: GgenCommandRunner;
+
+  constructor(runner: GgenCommandRunner = new NodeGgenCommandRunner()) {
+    this.runner = runner;
+  }
 
   private async execute(args: readonly string[]): Promise<GgenCommandResult> {
     const result = await this.runner.run(args);

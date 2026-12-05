@@ -86,7 +86,6 @@ def main() -> None:
         description = props.get(DCTERMS_DESC, "")
         if LAW not in description:
             sys.exit(f"REFUSED:LAW_SENTENCE_MISSING {props.get(A2A + 'skillName', subj)}")
-        gen_iri = props.get(A2A + "gate-skill-generator", "")
         gen_iri = props.get(A2A + "generatedBy", "")
         if triples.get(gen_iri, {}).get(GI + "standing") != "ALIVE":
             sys.exit(f"REFUSED:GENERATOR_NOT_ALIVE {gen_iri}")

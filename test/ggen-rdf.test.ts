@@ -10,7 +10,11 @@ import {
 
 class ScriptedRunner implements GgenCommandRunner {
   readonly calls: string[][] = [];
-  constructor(private readonly results: readonly GgenCommandResult[]) {}
+  private readonly results: readonly GgenCommandResult[];
+
+  constructor(results: readonly GgenCommandResult[]) {
+    this.results = results;
+  }
 
   async run(args: readonly string[]): Promise<GgenCommandResult> {
     this.calls.push([...args]);
