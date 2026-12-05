@@ -46,6 +46,7 @@ pub struct PaymentEffect {
 
 impl PaymentEffect {
     /// Build the portable effect for a transfer. Pure; grants nothing.
+    #[allow(clippy::too_many_arguments)]
     pub fn prepare(
         principal: &str,
         payer: &str,
@@ -61,6 +62,7 @@ impl PaymentEffect {
 
     /// Like `prepare`, additionally carrying an invoice reference (omitted from
     /// the payload, hence from the digest, when `None`).
+    #[allow(clippy::too_many_arguments)]
     pub fn prepare_with_invoice(
         principal: &str,
         payer: &str,

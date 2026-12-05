@@ -558,6 +558,7 @@ impl CampaignCandidate {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 pub fn construct_campaign_candidate(
     constitution: &BoardConstitution,
     doctrine: &StrategyDoctrine,

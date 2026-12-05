@@ -432,7 +432,7 @@ fn poll_with_checks(fx: &Fixture, rail: &SimRail, d: &str, ctx: &str) -> Finaliz
     for i in 0..16 {
         let r = finalize(fx, rail, d);
         match r {
-            FinalizeResult::Applied { outcome: _, .. } | FinalizeResult::ProvenAbsent => return r,
+            FinalizeResult::Applied { .. } | FinalizeResult::ProvenAbsent => return r,
             FinalizeResult::Pending | FinalizeResult::StillUnknown => assert_books_untouched(fx, &format!("{ctx} poll {i}")),
         }
     }

@@ -77,11 +77,11 @@ pub fn admit_interface_intent(intent: &InterfaceIntent) -> InterfaceAdmission {
     let reason = if intent.request_id.is_empty() || intent.subject.is_empty() || intent.operation.is_empty() {
         "REFUSED:INCOMPLETE_INTENT"
     } else if intent.mode == IntentMode::Do
-        && intent.construct_admission_digest.as_deref().map_or(true, |d| d.len() != 64)
+        && intent.construct_admission_digest.as_deref().is_none_or(|d| d.len() != 64)
     {
         "REFUSED:DO_WITHOUT_CONSTRUCT_ADMISSION"
     } else if intent.mode == IntentMode::Do
-        && intent.prepare_receipt_digest.as_deref().map_or(true, |d| d.len() != 64)
+        && intent.prepare_receipt_digest.as_deref().is_none_or(|d| d.len() != 64)
     {
         "REFUSED:DO_WITHOUT_PREPARE_RECEIPT"
     } else if intent.mode == IntentMode::Do {

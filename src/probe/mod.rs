@@ -651,7 +651,7 @@ mod tests {
         write(&dir.join("real.txt"), b"r");
         let outside = scratch("walk-symlink-outside");
         write(&outside.join("secret.txt"), b"s");
-        std::os::unix::fs::symlink(&outside.join("secret.txt"), dir.join("link-file.txt"))
+        std::os::unix::fs::symlink(outside.join("secret.txt"), dir.join("link-file.txt"))
             .expect("symlink file");
         std::os::unix::fs::symlink(&outside, dir.join("link-dir")).expect("symlink dir");
 

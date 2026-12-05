@@ -90,7 +90,7 @@ total = len(lifted)
 assert total == 17, f"expected exactly 17 lifted triples, got {total}: {lifted.serialize(format='nt')}"
 print("OK")
 "#;
-    let out = run_python(&script, &[fixture_path(), map_path()]).expect("lift court");
+    let out = run_python(script, &[fixture_path(), map_path()]).expect("lift court");
     assert_eq!(out.trim(), "OK");
 }
 
@@ -117,7 +117,7 @@ lifted = g.query(q).graph
 assert len(lifted) == 0, f"unknown vocabulary must lift nothing, got {lifted.serialize(format='nt')}"
 print("OK")
 "#;
-    let out = run_python(&script, &[map_path()]).expect("negative court");
+    let out = run_python(script, &[map_path()]).expect("negative court");
     assert_eq!(out.trim(), "OK");
 }
 

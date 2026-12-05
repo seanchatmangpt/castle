@@ -559,7 +559,7 @@ impl Planner for CostMinimizingPlanner {
     }
 
     fn applicable(&self, problem: &PlanningProblem<'_>) -> bool {
-        problem.rules.iter().any(|rule| rule.effects.iter().any(|effect| *effect == problem.goal.predicate))
+        problem.rules.iter().any(|rule| rule.effects.contains(&problem.goal.predicate))
     }
 
     async fn plan(&self, problem: &PlanningProblem<'_>) -> Vec<PlanCandidate> {
@@ -1894,7 +1894,7 @@ pub async fn execute_powl_with_gym_act(
         objects: objects.into_values().collect(),
         events,
     };
-    let receipt = create_receipt(&log.to_json(), EpistemicClass::Observed, &state.system_id, &[admission.construct_digest.clone()], authorization.blake3, authorization.receipt_signer)?;
+    let receipt = create_receipt(&log.to_json(), EpistemicClass::Observed, &state.system_id, std::slice::from_ref(&admission.construct_digest), authorization.blake3, authorization.receipt_signer)?;
     tracing::Span::current().record("event_count", log.events.len());
     Ok(ReceiptedOcelLog { log, construct_digest: admission.construct_digest.clone(), receipt })
     }

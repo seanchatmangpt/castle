@@ -211,19 +211,13 @@ pub fn build_construct_with(
         process: process.clone(),
         envelope: envelope.clone(),
     };
-    let capability = match manufacture_construct_capability(request, ctx.blake3, ctx.signer) {
-        Ok(c) => c,
-        Err(e) => return Err(e),
-    };
+    let capability = manufacture_construct_capability(request, ctx.blake3, ctx.signer)?;
     let policy = ConstructTrustPolicy {
         trusted_origin_key_ids: BTreeSet::from([ctx.signer.key_id().to_string()]),
         allowed_authorities: ctx.allowed_authorities.clone(),
     };
     let now = ctx.now_epoch_ms;
     let construct_admission =
-        match admit_construct_for_do(&capability, &process, &envelope, ctx.blake3, ctx.verifier, &policy, || now) {
-            Ok(a) => a,
-            Err(e) => return Err(e),
-        };
+        admit_construct_for_do(&capability, &process, &envelope, ctx.blake3, ctx.verifier, &policy, || now)?;
     Ok((construct_admission, process, envelope))
 }

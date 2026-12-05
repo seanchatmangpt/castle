@@ -69,26 +69,28 @@ fn claims_dir(state_dir: &str) -> PathBuf {
     Path::new(state_dir).join("claims")
 }
 
-pub fn prepare_handler(
-    principal: String,
-    payer: String,
-    payee: String,
-    amount_minor: String,
-    currency: String,
-    obligation_id: String,
-    purpose: String,
-    reverses: Option<String>,
-) -> Result<Value> {
-    let currency = parse_currency(&currency)?;
+pub struct PrepareArgs {
+    pub principal: String,
+    pub payer: String,
+    pub payee: String,
+    pub amount_minor: String,
+    pub currency: String,
+    pub obligation_id: String,
+    pub purpose: String,
+    pub reverses: Option<String>,
+}
+
+pub fn prepare_handler(a: PrepareArgs) -> Result<Value> {
+    let currency = parse_currency(&a.currency)?;
     let prepared = PaymentEffect::prepare(
-        &principal,
-        &payer,
-        &payee,
-        &amount_minor,
+        &a.principal,
+        &a.payer,
+        &a.payee,
+        &a.amount_minor,
         currency,
-        &obligation_id,
-        &purpose,
-        reverses.as_deref(),
+        &a.obligation_id,
+        &a.purpose,
+        a.reverses.as_deref(),
     )
     .map_err(exec_err)?;
     // Strict parse validates shape and amount; the result is discarded (inert).

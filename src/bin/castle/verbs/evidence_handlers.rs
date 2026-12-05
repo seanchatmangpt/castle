@@ -28,9 +28,7 @@ pub fn evidence_verify_handler(evidence_path: String) -> Result<Value> {
 /// Load the durable negation ledger at `ledger_path` (empty when absent).
 fn load_ledger(ledger_path: &str) -> Result<NegativeEvidenceLedger> {
     match std::fs::read_to_string(ledger_path) {
-        Ok(bytes) => {
-            NegativeEvidenceLedger::ledger_from_json(&bytes).map_err(|reason| exec_err(reason))
-        }
+        Ok(bytes) => NegativeEvidenceLedger::ledger_from_json(&bytes).map_err(exec_err),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
             Ok(NegativeEvidenceLedger::default())
         }

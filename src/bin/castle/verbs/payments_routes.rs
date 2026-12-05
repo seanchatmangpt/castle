@@ -5,6 +5,7 @@ use clap_noun_verb_macros::verb;
 
 /// Build the portable PreparedEffect and print it with its digest. Grants nothing.
 #[verb("prepare", "payments")]
+#[allow(clippy::too_many_arguments)]
 fn payments_prepare(
     principal: String,
     payer: String,
@@ -15,11 +16,21 @@ fn payments_prepare(
     purpose: String,
     reverses: Option<String>,
 ) -> Result<serde_json::Value> {
-    super::payments_handlers::prepare_handler(principal, payer, payee, amount_minor, currency, obligation_id, purpose, reverses)
+    super::payments_handlers::prepare_handler(super::payments_handlers::PrepareArgs {
+        principal,
+        payer,
+        payee,
+        amount_minor,
+        currency,
+        obligation_id,
+        purpose,
+        reverses,
+    })
 }
 
 /// Admit then execute a payment through the durable BRCE DO path.
 #[verb("execute", "payments")]
+#[allow(clippy::too_many_arguments)]
 fn payments_execute(
     effect_path: String,
     certificate_path: String,
@@ -79,6 +90,7 @@ fn payments_explain(effect_digest: String, state_dir: String, ledger_dir: String
 /// Admit (screened when sanctions/counterparties given, journaled when --journal-dir given), then
 /// place a hold and submit to the SimRail. Refuses without --reference-ledger and --reference-rail.
 #[verb("rail-submit", "payments")]
+#[allow(clippy::too_many_arguments)]
 fn payments_rail_submit(
     effect_path: String,
     certificate_path: String,

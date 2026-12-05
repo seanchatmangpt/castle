@@ -224,7 +224,7 @@ impl GymActAdapter for BrceGymActAdapter<'_> {
             &permit_payload(activity, state, permit),
             EpistemicClass::Constructed,
             &permit.subject,
-            &[permit.construct_digest.clone()],
+            std::slice::from_ref(&permit.construct_digest),
             self.blake3,
             self.signer,
         ) {
@@ -279,7 +279,7 @@ impl GymActAdapter for BrceGymActAdapter<'_> {
             &outcome_payload(&result, &prepare.receipt_digest),
             EpistemicClass::Observed,
             &permit.subject,
-            &[prepare.artifact_digest.clone()],
+            std::slice::from_ref(&prepare.artifact_digest),
             self.blake3,
             self.signer,
         );
@@ -398,8 +398,6 @@ async fn execute_with_brce(
     envelope: &TestEnvelope,
     admission: &ConstructAdmission,
     brce: &BrceGymActAdapter<'_>,
-    blake3: &dyn Blake3Provider,
-    signer: &dyn ReceiptSigner,
     now: impl Fn() -> i64,
 ) -> Result<(ReceiptedOcelLog, Vec<BrceTransitionRecord>), String> {
     let log = execute_powl_with_gym_act(
@@ -407,7 +405,12 @@ async fn execute_with_brce(
         state,
         envelope,
         brce,
-        DoAuthorizationContext { admission, blake3, receipt_signer: signer, now: Box::new(now) },
+        DoAuthorizationContext {
+            admission,
+            blake3: brce.blake3,
+            receipt_signer: brce.signer,
+            now: Box::new(now),
+        },
     )
     .await?;
     let journal = brce.journal();
@@ -436,7 +439,7 @@ pub async fn execute_command_process(
 ) -> Result<(ReceiptedOcelLog, Vec<BrceTransitionRecord>), String> {
     let adapter = CommandGymActAdapter::new(policy)?;
     let brce = BrceGymActAdapter::new(&adapter, blake3, signer);
-    execute_with_brce(process, state, envelope, admission, &brce, blake3, signer, now).await
+    execute_with_brce(process, state, envelope, admission, &brce, now).await
 }
 
 /// Runtime variant whose PREPARE and OUTCOME receipts are durably journaled.
@@ -460,7 +463,7 @@ pub async fn execute_command_process_durable(
         signer,
         durable_journal_root.as_ref().to_path_buf(),
     );
-    execute_with_brce(process, state, envelope, admission, &brce, blake3, signer, now).await
+    execute_with_brce(process, state, envelope, admission, &brce, now).await
 }
 
 #[async_trait]

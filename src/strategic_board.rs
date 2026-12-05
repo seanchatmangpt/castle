@@ -694,6 +694,7 @@ fn strategic_package_core(package: &StrategicBoardPackage) -> Value {
     })
 }
 
+#[allow(clippy::too_many_arguments)]
 pub fn build_strategic_board_package(
     base: &crate::board::BoardPackage,
     constitution: &BoardConstitution,

@@ -37,7 +37,8 @@ fn seal_verify_and_determinism() {
 #[test]
 fn every_single_field_tamper_is_detected() {
     let good = seal_event_receipt(&inputs()).unwrap();
-    let muts: Vec<(&str, Box<dyn Fn(&mut EventInputs)>)> = vec![
+    type EventMutation = (&'static str, Box<dyn Fn(&mut EventInputs)>);
+    let muts: Vec<EventMutation> = vec![
         ("effect_id", Box::new(|i| i.effect_id = "x".into())),
         ("obligation_id", Box::new(|i| i.obligation_id = "x".into())),
         ("admission", Box::new(|i| i.admission_decision_digest = "x".into())),

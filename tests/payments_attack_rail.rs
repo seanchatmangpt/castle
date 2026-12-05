@@ -217,7 +217,7 @@ async fn crash_after_ledger_settle_before_claim_final_resumes_idempotently() {
     unlock_dir(&fx.dir.join("claims"));
     for _ in 0..3 {
         let r = finalize_via_rail(&d, &fx.claims, &fl, &rail).unwrap();
-        assert!(matches!(r, FinalizeResult::Applied { outcome: _, .. }), "{r:?}");
+        assert!(matches!(r, FinalizeResult::Applied { .. }), "{r:?}");
     }
     assert_eq!(claim_state(&fx.claims, &d), ClaimState::Final);
     assert_eq!(fx.ledger.entries().unwrap().len(), 1, "resume must not double-settle");

@@ -512,7 +512,7 @@ pub fn validate_input(input: &ReceiptInput) -> Result<(), ReceiptRefusal> {
         return Err(ReceiptRefusal::AliveWithoutReplay);
     }
     if input.standing == Standing::Refused
-        && input.refusal_reason.as_deref().map_or(true, |r| r.trim().is_empty())
+        && input.refusal_reason.as_deref().is_none_or(|r| r.trim().is_empty())
     {
         return Err(ReceiptRefusal::RefusedWithoutReason);
     }

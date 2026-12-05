@@ -3,7 +3,7 @@ use std::collections::BTreeSet;
 use castle::v26_9_28::*;
 
 fn digest(ch: char) -> String {
-    std::iter::repeat(ch).take(64).collect()
+    std::iter::repeat_n(ch, 64).collect()
 }
 
 #[test]
@@ -206,7 +206,7 @@ fn ecosystem_evidence_is_bound_into_construct_config_identity() {
         limits: WitnessLimits { max_steps: 1, max_bytes: 1024, deadline_ms: 1000 },
     };
 
-    let bound = bind_v26_9_28_construct_request(request, &manifest, &[witness.clone()]).unwrap();
+    let bound = bind_v26_9_28_construct_request(request, &manifest, std::slice::from_ref(&witness)).unwrap();
     let marker = bound.config_graph.get("_castle_v26_9_28").unwrap();
     assert_eq!(marker["epoch"], "v26.9.28");
     assert_eq!(marker["witness_count"], 1);

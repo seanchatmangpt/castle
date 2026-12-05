@@ -11,6 +11,7 @@
 //! `REFUSED_BRAND`; there is no soft default path.
 
 pub mod anonymize;
+#[allow(clippy::bind_instead_of_map)]
 pub mod brand;
 pub mod linkedin;
 pub mod typst_pdf;

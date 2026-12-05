@@ -144,7 +144,8 @@ fn resealed_pee_with_substituted_beneficiary_is_refused_against_its_admission() 
     assert!(forged.verify_identity().is_ok(), "self-consistent: identity alone cannot catch it");
     assert_eq!(forged.verify_against(&adm).unwrap_err(), PEE_IDENTITY_MISMATCH);
 
-    let mutations: Vec<(&str, Box<dyn Fn(&mut PreparedEconomicEffect)>)> = vec![
+    type EffectMutation = (&'static str, Box<dyn Fn(&mut PreparedEconomicEffect)>);
+    let mutations: Vec<EffectMutation> = vec![
         ("payer", Box::new(|p| p.payer_account = "acct:x".into())),
         ("amount", Box::new(|p| p.amount_minor = "101".into())),
         ("currency", Box::new(|p| p.currency = Currency::JPY)),

@@ -51,10 +51,12 @@ fn admit_with(fx: &Fixture, e: PreparedEffect, c: &ActuationCertificate) -> Resu
     admit_payment(e, c, &fx.admission_ctx())
 }
 
+type CaseRunner = fn() -> (Fixture, Result<PaymentAdmission, String>, Vec<String>);
+
 struct Case {
     name: &'static str,
     expect: &'static str,
-    run: fn() -> (Fixture, Result<PaymentAdmission, String>, Vec<String>),
+    run: CaseRunner,
 }
 
 fn digest(e: &PreparedEffect) -> String {

@@ -398,7 +398,7 @@ async fn do_refuses_when_the_actuator_genuinely_refuses_and_emits_no_receipted_l
         DoAuthorizationContext { admission: &admission, blake3: &fx.blake3, receipt_signer: &fx.signer, now: Box::new(|| 5) },
     )
     .await;
-    let err = outcome.err().expect("a refusing actuator must not yield a receipted OCEL log");
+    let err = outcome.expect_err("a refusing actuator must not yield a receipted OCEL log");
     assert_eq!(err, "REFUSED: GymAct refused execute-auth-service");
 }
 
@@ -415,7 +415,7 @@ async fn do_refuses_when_the_actuator_reports_a_receipt_for_a_different_transiti
         DoAuthorizationContext { admission: &admission, blake3: &fx.blake3, receipt_signer: &fx.signer, now: Box::new(|| 5) },
     )
     .await;
-    let err = outcome.err().expect("a substituted transition receipt must not yield a receipted OCEL log");
+    let err = outcome.expect_err("a substituted transition receipt must not yield a receipted OCEL log");
     assert_eq!(err, "REFUSED: GymAct transition receipt mismatch execute-auth-service");
 }
 

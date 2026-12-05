@@ -599,7 +599,7 @@ mod tests {
     fn malformed_ledger_bytes_are_typed_refused() {
         assert!(NegativeEvidenceLedger::ledger_from_json("{not json")
             .err()
-            .map_or(false, |e| e.starts_with(REASON_LEDGER_MALFORMED)));
+            .is_some_and(|e| e.starts_with(REASON_LEDGER_MALFORMED)));
     }
 
     #[test]
