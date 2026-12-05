@@ -30,7 +30,7 @@
       "tool_id": "trivy-iac-fork",
       "version": "pinned",
       "binary_name": "trivy",
-      "binary_sha256": "PIN_ON_BUILD",
+      "binary_sha256": "154d2d9eba49ad2d3f55f5445fbae32409deb5ab3821d23017e23a1b57d60906",
       "offline_args": ["config", "--offline-scan", "--format", "sarif", "{repo}"],
       "output_format": "sarif-2.1.0",
       "fortune5_controls": ["F5-IAM-LEAST-PRIV", "F5-PERIMETER-AUTH", "F5-4CLOUD-RAID"]
@@ -49,7 +49,7 @@
       "tool_id": "gitleaks-pii-fork",
       "version": "pinned",
       "binary_name": "gitleaks",
-      "binary_sha256": "PIN_ON_BUILD",
+      "binary_sha256": "73992c82807760bb818175bfc2d59385d72cd5ad4cce370b7d526683346d3ad1",
       "offline_args": ["detect", "--no-git", "--report-format", "json", "--source", "{repo}"],
       "output_format": "gitleaks-json",
       "fortune5_controls": ["F5-NO-PLAINTEXT-PII", "F5-SECRET-CUSTODY"]
@@ -58,7 +58,7 @@
       "tool_id": "syft-osv-sbom",
       "version": "pinned",
       "binary_name": "syft",
-      "binary_sha256": "PIN_ON_BUILD",
+      "binary_sha256": "bcc5e3c148b8797375ccee1c186961a227017897ae4dfe9188afda247276ac2f",
       "offline_args": ["dir:{repo}", "-o", "cyclonedx-json"],
       "output_format": "cyclonedx-json",
       "fortune5_controls": ["F5-SBOM-PROVENANCE", "F5-CVE-ZERO-CRIT"]

@@ -19,6 +19,8 @@ pub struct ProbePin {
     pub version: String,
     pub binary_name: String,
     pub binary_sha256: String,
+    #[serde(default)]
+    pub rulepack_sha256: Option<String>,
     pub offline_args: Vec<String>,
     pub output_format: String,
     pub fortune5_controls: Vec<String>,
@@ -191,11 +193,12 @@ pub fn load_manifest(path: &Path) -> Result<ProbesManifest, ProbeError> {
     Ok(manifest)
 }
 
-/// Verify that `pin.binary_sha256` is a concrete 64-hex SHA-256 digest (never an
-/// unresolved placeholder such as `"PIN_ON_BUILD"`) and matches the resolved binary on disk.
+/// Verify that `pin.binary_sha256` (and `pin.rulepack_sha256`, when present) are concrete
+/// 64-hex SHA-256 digests (never unresolved placeholders such as `"PIN_ON_BUILD"`) and that
+/// `pin.binary_sha256` matches the resolved binary on disk.
 ///
 /// # Errors
-/// Returns `ProbeError::BinaryPinMismatch` if the pin is unresolved/malformed or the
+/// Returns `ProbeError::BinaryPinMismatch` if either pin is unresolved/malformed or the
 /// on-disk binary SHA-256 differs from `pin.binary_sha256`, or `ProbeError::ExecutionFailed`
 /// if the binary cannot be located or read.
 pub fn verify_binary_pin(pin: &ProbePin) -> Result<PathBuf, ProbeError> {
@@ -205,6 +208,15 @@ pub fn verify_binary_pin(pin: &ProbePin) -> Result<PathBuf, ProbeError> {
             expected: pin.binary_sha256.clone(),
             actual: "UNRESOLVED_PIN".to_string(),
         });
+    }
+    if let Some(rp) = pin.rulepack_sha256.as_deref() {
+        if !is_valid_sha256_hex(rp) {
+            return Err(ProbeError::BinaryPinMismatch {
+                tool_id: pin.tool_id.clone(),
+                expected: rp.to_string(),
+                actual: "UNRESOLVED_RULEPACK_PIN".to_string(),
+            });
+        }
     }
     let resolved = resolve_binary_path(&pin.binary_name).map_err(|detail| {
         ProbeError::ExecutionFailed {
@@ -272,6 +284,7 @@ mod tests {
             version: "test".to_string(),
             binary_name: "/bin/echo".to_string(),
             binary_sha256: sha256,
+            rulepack_sha256: None,
             offline_args: vec![
                 r#"{"checks":[{"name":"Anti-Cheat","score":2,"reason":"pinned probe"}]}"#
                     .to_string(),
@@ -336,18 +349,74 @@ mod tests {
     }
 
     #[test]
+    fn rulepack_sha256_valid_passes_and_placeholder_is_refused_fail_closed() {
+        let real_sha = sha256_file_hex(Path::new("/bin/echo")).expect("hash /bin/echo");
+
+        let mut placeholder_rp = sample_echo_pin(real_sha.clone());
+        placeholder_rp.rulepack_sha256 = Some("PIN_ON_BUILD".to_string());
+        let err = verify_binary_pin(&placeholder_rp)
+            .expect_err("PIN_ON_BUILD rulepack_sha256 must be refused fail-closed");
+        assert_eq!(
+            err,
+            ProbeError::BinaryPinMismatch {
+                tool_id: "anti-cheat-scorecard".to_string(),
+                expected: "PIN_ON_BUILD".to_string(),
+                actual: "UNRESOLVED_RULEPACK_PIN".to_string(),
+            }
+        );
+        let run_err = run_pinned_probe(&placeholder_rp, &AntiCheatScorecardAdapter, Path::new("."))
+            .expect_err("run_pinned_probe must refuse unresolved rulepack_sha256");
+        assert_eq!(run_err, err);
+
+        let mut valid_rp = sample_echo_pin(real_sha);
+        valid_rp.rulepack_sha256 = Some("a".repeat(64));
+        let resolved = verify_binary_pin(&valid_rp)
+            .expect("valid 64-hex rulepack_sha256 with matching binary must pass");
+        assert_eq!(resolved, PathBuf::from("/bin/echo"));
+        let evidence = run_pinned_probe(&valid_rp, &AntiCheatScorecardAdapter, Path::new("."))
+            .expect("valid binary + valid rulepack_sha256 must execute");
+        assert_eq!(evidence.exit_code, 0);
+    }
+
+    #[test]
     fn repo_manifest_loads_and_refuses_unresolved_placeholders() {
         let manifest_path = Path::new(env!("CARGO_MANIFEST_DIR")).join("configs/probes-manifest.json");
         let manifest = load_manifest(&manifest_path).expect("load configs/probes-manifest.json");
         assert_eq!(manifest.authority_ceiling, "CONSTRUCT");
         assert_eq!(manifest.network_egress, "FORBIDDEN");
         assert_eq!(manifest.probes.len(), 5);
+
+        let mut pinned_count = 0usize;
+        let mut unpinned_count = 0usize;
         for pin in &manifest.probes {
-            if pin.binary_sha256 == "PIN_ON_BUILD" {
-                let err = run_pinned_probe(pin, &AntiCheatScorecardAdapter, Path::new("."))
-                    .expect_err("manifest placeholder must fail closed");
-                assert!(matches!(err, ProbeError::BinaryPinMismatch { .. }));
+            match pin.tool_id.as_str() {
+                "trivy-iac-fork" | "gitleaks-pii-fork" | "syft-osv-sbom" => {
+                    assert!(
+                        is_valid_sha256_hex(&pin.binary_sha256),
+                        "{} must have a concrete 64-hex binary_sha256",
+                        pin.tool_id
+                    );
+                    verify_binary_pin(pin).unwrap_or_else(|e| {
+                        panic!("host-pinned {} must pass verify_binary_pin: {e:?}", pin.tool_id)
+                    });
+                    pinned_count += 1;
+                }
+                "anti-cheat-scorecard" | "opengrep-rules" => {
+                    if pin.tool_id == "opengrep-rules" {
+                        assert_eq!(pin.rulepack_sha256.as_deref(), Some("PIN_ON_BUILD"));
+                    }
+                    let verify_err = verify_binary_pin(pin)
+                        .expect_err("unpinned manifest tool must fail verify_binary_pin");
+                    assert!(matches!(verify_err, ProbeError::BinaryPinMismatch { .. }));
+                    let run_err = run_pinned_probe(pin, &AntiCheatScorecardAdapter, Path::new("."))
+                        .expect_err("manifest placeholder must fail closed");
+                    assert!(matches!(run_err, ProbeError::BinaryPinMismatch { .. }));
+                    unpinned_count += 1;
+                }
+                other => panic!("unexpected probe tool_id in manifest: {other}"),
             }
         }
+        assert_eq!(pinned_count, 3);
+        assert_eq!(unpinned_count, 2);
     }
 }
