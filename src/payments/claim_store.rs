@@ -141,10 +141,11 @@ impl ClaimStore {
         let _dir = DirLock::acquire(&self.root)?;
         if let Some(existing) = self.get(&claim.effect_digest)? {
             return match existing.state {
-                ClaimState::Executed => refuse(refusal::ALREADY_SETTLED),
+                ClaimState::Executed | ClaimState::Final | ClaimState::Returned => {
+                    refuse(refusal::ALREADY_SETTLED)
+                }
                 ClaimState::UnknownOutcome => refuse(refusal::OUTCOME_UNKNOWN),
                 ClaimState::Reserved | ClaimState::Submitted => refuse(refusal::IN_FLIGHT),
-                ClaimState::Final | ClaimState::Returned => refuse(refusal::ALREADY_SETTLED),
                 ClaimState::Refused => {
                     self.check_budget(claim, epoch_cap)?;
                     self.write_replace(claim)

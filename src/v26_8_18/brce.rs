@@ -474,7 +474,15 @@ impl GymActAdapter for CommandGymActAdapter {
                 attributes: BTreeMap::from([("reason".to_string(), json!("REFUSED:TRANSITION_NOT_MAPPED"))]),
             };
         };
-        if permit.transition_id != activity.transition_id || permit.subject != state.system_id {
+        if permit.transition_id != activity.transition_id {
+            return GymActResult {
+                transition_id: activity.transition_id.clone(),
+                status: GymActStatus::Refused,
+                objects: Vec::new(),
+                attributes: BTreeMap::from([("reason".to_string(), json!("REFUSED:PERMIT_SUBJECT_OR_TRANSITION_MISMATCH"))]),
+            };
+        }
+        if permit.subject != state.system_id {
             return GymActResult {
                 transition_id: activity.transition_id.clone(),
                 status: GymActStatus::Refused,
@@ -503,8 +511,7 @@ impl GymActAdapter for CommandGymActAdapter {
             match child.try_wait() {
                 Ok(Some(_)) => break false,
                 Ok(None) if started.elapsed() < Duration::from_millis(spec.timeout_ms) => thread::sleep(Duration::from_millis(5)),
-                Ok(None) => { let _ = child.kill(); break true; }
-                Err(_) => { let _ = child.kill(); break true; }
+                Ok(None) | Err(_) => { let _ = child.kill(); break true; }
             }
         };
         let output = child.wait_with_output();

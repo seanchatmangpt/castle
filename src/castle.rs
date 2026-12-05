@@ -1799,7 +1799,10 @@ pub async fn execute_powl_with_gym_act(
     if admission.standing != "ALIVE" {
         return Err("REFUSED:CONSTRUCT_NOT_ALIVE".to_string());
     }
-    if envelope.system_id != state.system_id || admission.subject != state.system_id {
+    if envelope.system_id != state.system_id {
+        return Err("REFUSED: envelope subject mismatch".to_string());
+    }
+    if admission.subject != state.system_id {
         return Err("REFUSED: envelope subject mismatch".to_string());
     }
     let now_ms = now();

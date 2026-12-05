@@ -40,12 +40,12 @@ pub fn reconcile(effect_digest: &str, claims: &ClaimStore, ledger: &dyn LedgerPo
     match ledger.lookup(effect_digest) {
         Err(_) => Ok(ReconcileResolution::StillUnknown),
         Ok(Some(entry)) => {
-            let matches = entry.effect_digest == claim.effect_digest
+            let matches_identity = entry.effect_digest == claim.effect_digest
                 && entry.amount_minor == claim.amount_minor
-                && entry.currency == claim.currency
-                && entry.debit_account == claim.payer
-                && entry.credit_account == claim.payee;
-            if !matches {
+                && entry.currency == claim.currency;
+            let matches_parties =
+                entry.debit_account == claim.payer && entry.credit_account == claim.payee;
+            if !(matches_identity && matches_parties) {
                 return refuse(refusal::RECONCILIATION_DRIFT);
             }
             claims.transition(

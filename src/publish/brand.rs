@@ -576,20 +576,23 @@ safe_margin_px = { value = 72, type = "dimension" }
         .expect("marketplace SoT");
         let twin_body = token_f64(&twin.tokens.typography.scale_body_px).expect("twin body");
         let sot_body = token_f64(&sot.tokens.typography.scale_body_px).expect("sot body");
-        assert_eq!(
-            sot_body, 18.0,
-            "SoT BrandTheme / UI CSS surface body stays 18"
+        assert!(
+            (sot_body - 18.0).abs() < f64::EPSILON,
+            "SoT BrandTheme / UI CSS surface body stays 18 (got {sot_body})"
         );
-        assert_eq!(
-            twin_body, 24.0,
-            "slim twin carousel court body stays 24 (intentional dual-surface, not drift)"
+        assert!(
+            (twin_body - 24.0).abs() < f64::EPSILON,
+            "slim twin carousel court body stays 24 (intentional dual-surface, not drift; got {twin_body})"
         );
         let (_, _, _, twin_clamped) = twin.carousel_geometry();
-        assert_eq!(twin_clamped, 24.0, "carousel_geometry keeps twin body at ≥24");
+        assert!(
+            (twin_clamped - 24.0).abs() < f64::EPSILON,
+            "carousel_geometry keeps twin body at ≥24 (got {twin_clamped})"
+        );
         let (_, _, _, sot_clamped) = sot.carousel_geometry();
-        assert_eq!(
-            sot_clamped, 24.0,
-            "carousel_geometry clamps SoT UI body 18 up to carousel floor 24"
+        assert!(
+            (sot_clamped - 24.0).abs() < f64::EPSILON,
+            "carousel_geometry clamps SoT UI body 18 up to carousel floor 24 (got {sot_clamped})"
         );
     }
 

@@ -170,8 +170,8 @@ fn pareto_coverage_is_measured_from_consequence_impact_rather_than_assumed() {
     .unwrap();
     assert_eq!(result.selected.iter().map(|c| c.key.clone()).collect::<Vec<_>>(), vec!["authority".to_string(), "confidentiality".to_string()]);
     assert_eq!(result.coverage_bps, 8000);
-    assert_eq!(result.selected_impact, 80.0);
-    assert_eq!(result.total_impact, 100.0);
+    assert!((result.selected_impact - 80.0).abs() < f64::EPSILON);
+    assert!((result.total_impact - 100.0).abs() < f64::EPSILON);
 }
 
 #[test]

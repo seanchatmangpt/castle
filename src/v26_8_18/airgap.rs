@@ -79,13 +79,15 @@ pub fn admit_airgap_result(bundle: &AirgapBundle, result: &AirgapResult) -> Airg
         copy.bundle_digest.clear();
         digest_serializable(&copy).unwrap_or_else(|_| "0".repeat(64))
     };
+    let bundle_id_mismatch = result.bundle_id != bundle.bundle_id;
+    let bundle_digest_mismatch = result.input_bundle_digest != bundle.bundle_digest;
     let reason = if bundle.release != RELEASE_VERSION || bundle.kind != "CASTLE_AIRGAP_CONSTRUCT_V1" {
         "REFUSED:INVALID_AIRGAP_BUNDLE"
     } else if !bundle.network_dependencies.is_empty() || !bundle.secret_dependencies.is_empty() {
         "REFUSED:AIRGAP_BUNDLE_HAS_EXTERNAL_DEPENDENCIES"
     } else if expected != bundle.bundle_digest {
         "REFUSED:AIRGAP_BUNDLE_DIGEST_MISMATCH"
-    } else if result.bundle_id != bundle.bundle_id || result.input_bundle_digest != bundle.bundle_digest {
+    } else if bundle_id_mismatch || bundle_digest_mismatch {
         "REFUSED:AIRGAP_RESULT_INPUT_MISMATCH"
     } else if result.network_used {
         "REFUSED:AIRGAP_NETWORK_USED"

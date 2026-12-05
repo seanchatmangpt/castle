@@ -523,10 +523,14 @@ pub fn build_strategic_twin_snapshot(
         || mandate.constitution_digest != constitution.constitution_digest
         || receipt.constitution_digest != constitution.constitution_digest
         || receipt.mandate_id != constitution.mandate_id
-        || receipt.campaign_id != mandate.candidate_id
         || portfolio.subject != constitution.subject
         || portfolio.constitution_digest != constitution.constitution_digest
-        || counterstrategy.campaign_id != mandate.candidate_id
+    {
+        return Err("REFUSED:STRATEGIC_TWIN_SUBJECT_DRIFT".to_string());
+    }
+    let candidate_id = mandate.candidate_id.as_str();
+    if receipt.campaign_id != candidate_id
+        || counterstrategy.campaign_id != candidate_id
         || counterstrategy.campaign_digest != mandate.candidate_digest
     {
         return Err("REFUSED:STRATEGIC_TWIN_SUBJECT_DRIFT".to_string());
@@ -719,16 +723,20 @@ pub fn build_strategic_board_package(
     {
         return Err("REFUSED:STRATEGIC_BOARD_PACKAGE_INPUT_CONTENT_MISMATCH".to_string());
     }
-    if base.enterprise_subject != constitution.subject
-        || mandate.subject != constitution.subject
+    if base.enterprise_subject != constitution.subject {
+        return Err("REFUSED:STRATEGIC_BOARD_PACKAGE_SUBJECT_DRIFT".to_string());
+    }
+    if mandate.subject != constitution.subject
         || mandate.constitution_digest != constitution.constitution_digest
         || receipt.constitution_digest != constitution.constitution_digest
-        || receipt.campaign_id != mandate.candidate_id
         || portfolio.subject != constitution.subject
         || portfolio.constitution_digest != constitution.constitution_digest
         || twin.subject != constitution.subject
         || twin.mandate_id != constitution.mandate_id
     {
+        return Err("REFUSED:STRATEGIC_BOARD_PACKAGE_SUBJECT_DRIFT".to_string());
+    }
+    if receipt.campaign_id != mandate.candidate_id {
         return Err("REFUSED:STRATEGIC_BOARD_PACKAGE_SUBJECT_DRIFT".to_string());
     }
     if twin.standing == StrategicStanding::Refused && !reentry.required {

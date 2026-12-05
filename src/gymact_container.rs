@@ -83,7 +83,10 @@ impl GymActAdapter for ContainerGymActAdapter {
         let Some(image) = self.allowed_images.get(&activity.transition_id) else {
             return Self::refused(&activity.transition_id);
         };
-        if permit.transition_id != activity.transition_id || permit.subject != state.system_id {
+        if permit.transition_id != activity.transition_id {
+            return Self::refused(&activity.transition_id);
+        }
+        if permit.subject != state.system_id {
             return Self::refused(&activity.transition_id);
         }
         if (self.now_ms)() > permit.expires_at_epoch_ms {

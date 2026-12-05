@@ -92,7 +92,7 @@ impl ReadOnlyProbeKind {
     #[must_use]
     pub fn args(self) -> Vec<&'static str> {
         match self {
-            Self::AwsCliVersion => vec!["--version"],
+            Self::AwsCliVersion | Self::GitHubCliVersion => vec!["--version"],
             Self::AwsAuthorityContext => vec!["sts", "get-caller-identity", "--output", "json"],
             Self::AzureCliVersion => vec!["version", "--output", "json"],
             Self::AzureAuthorityContext => vec!["account", "show", "--output", "json"],
@@ -102,7 +102,6 @@ impl ReadOnlyProbeKind {
             }
             Self::KubernetesCliVersion => vec!["version", "--client", "-o", "json"],
             Self::KubernetesAuthorityContext => vec!["auth", "whoami", "-o", "json"],
-            Self::GitHubCliVersion => vec!["--version"],
             Self::GitHubAuthorityContext => vec!["api", "user"],
             Self::LocalSelfTest => vec!["CASTLE_DFCM_READ_ONLY_SELF_TEST"],
         }
@@ -222,11 +221,7 @@ pub fn run_read_only_probe(
             Ok(None) if started.elapsed() < Duration::from_millis(spec.timeout_ms) => {
                 thread::sleep(Duration::from_millis(5));
             }
-            Ok(None) => {
-                let _ = child.kill();
-                break true;
-            }
-            Err(_) => {
+            Ok(None) | Err(_) => {
                 let _ = child.kill();
                 break true;
             }
@@ -431,9 +426,10 @@ pub fn qualify_live_deployment(
                     ));
                     adapter_failed = true;
                 }
-                if row.provider_kind != adapter.kind
-                    || row.provider_semantics_version != adapter.provider_semantics_version
-                {
+                let kind_mismatch = row.provider_kind != adapter.kind;
+                let version_mismatch =
+                    row.provider_semantics_version != adapter.provider_semantics_version;
+                if kind_mismatch || version_mismatch {
                     findings.push(format!(
                         "REFUSED:LIVE_PROVIDER_SEMANTICS_MISMATCH:{}:{}",
                         cell.cell_id, adapter.adapter_id

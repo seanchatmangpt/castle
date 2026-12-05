@@ -145,8 +145,7 @@ impl SimRail {
         let rejected = || RailStatus::Rejected { reason: SIM_REJECT_AFTER_DELAY.to_string() };
         match mode {
             SimMode::Honest | SimMode::DropAckAfterAccept | SimMode::DuplicateReports => {
-                let at = if mode == SimMode::Honest || mode == SimMode::DuplicateReports { 2 } else { 2 };
-                if polls >= at { settled() } else { RailStatus::Accepted }
+                if polls >= 2 { settled() } else { RailStatus::Accepted }
             }
             SimMode::RejectAfterPolls(n) => if polls > n { rejected() } else { RailStatus::Accepted },
             SimMode::SettleAfterPolls(n) => if polls > n { settled() } else { RailStatus::Accepted },

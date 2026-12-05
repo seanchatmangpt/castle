@@ -111,9 +111,10 @@ impl PreparedEconomicEffect {
         b.check_complete()?;
         // A screened admission fixes the screening outcome: the bindings must carry exactly it.
         if let Some(sc) = admission.screening() {
-            if b.law_state_digest != sc.compliance_bundle_digest
-                || b.counterparty_evidence_digest != sc.counterparty_evidence_digest
-            {
+            if b.law_state_digest != sc.compliance_bundle_digest {
+                return refuse(PEE_BINDING_INCOMPLETE);
+            }
+            if b.counterparty_evidence_digest != sc.counterparty_evidence_digest {
                 return refuse(PEE_BINDING_INCOMPLETE);
             }
         }
@@ -199,9 +200,10 @@ impl PreparedEconomicEffect {
             return refuse(PEE_IDENTITY_MISMATCH);
         }
         if let Some(sc) = admission.screening() {
-            if self.law_state_digest != sc.compliance_bundle_digest
-                || self.counterparty_evidence_digest != sc.counterparty_evidence_digest
-            {
+            if self.law_state_digest != sc.compliance_bundle_digest {
+                return refuse(PEE_IDENTITY_MISMATCH);
+            }
+            if self.counterparty_evidence_digest != sc.counterparty_evidence_digest {
                 return refuse(PEE_IDENTITY_MISMATCH);
             }
         }
