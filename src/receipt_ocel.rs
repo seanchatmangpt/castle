@@ -1227,7 +1227,11 @@ mod tests {
         assert_eq!(events[1]["ocel:activity"], "Replay Step Executed");
         assert_eq!(events[1]["ocel:attributes"][2]["ocel:name"], "exit_code");
         assert_eq!(events[1]["ocel:attributes"][2]["ocel:type"], "int");
-        assert_eq!(events[1]["ocel:attributes"][2]["ocel:value"], 101);
+        assert_eq!(events[1]["ocel:attributes"][2]["ocel:value"], 0);
+        assert_eq!(events[2]["ocel:activity"], "Replay Step Executed");
+        assert_eq!(events[2]["ocel:attributes"][2]["ocel:name"], "exit_code");
+        assert_eq!(events[2]["ocel:attributes"][2]["ocel:type"], "int");
+        assert_eq!(events[2]["ocel:attributes"][2]["ocel:value"], 101);
     }
 
     #[test]

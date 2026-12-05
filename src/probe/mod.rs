@@ -23,11 +23,6 @@
 //! [`ProbeFinding`] values into an [`EvidenceDocument`]; nothing in this
 //! module reads their internals, only the shared shapes defined here.
 
-pub mod auth;
-pub mod ci;
-pub mod custody;
-pub mod observability;
-
 use std::fs;
 use std::io;
 use std::path::Path;
@@ -681,13 +676,13 @@ mod tests {
     #[test]
     fn collect_produces_sorted_file_entries_and_totals() {
         let dir = scratch("evidence-collect");
-        write(&dir.join("b.bin"), [0u8, 1, 2, 3]);
+        write(&dir.join("b.bin"), &[0u8, 1, 2, 3]);
         write(&dir.join("a.txt"), b"hello");
         write(&dir.join(".git/HEAD"), b"ref: refs/heads/main");
 
         let mut doc = EvidenceDocument::collect(&dir, None).expect("collect");
-        assert_eq!(doc.schema, EVIDENCE_SCHEMA);
-        assert_eq!(doc.probe_version, PROBE_VERSION);
+        assert_eq!(doc.schema, "castle.evidence.v1");
+        assert_eq!(doc.probe_version, "26.11.20");
         assert_eq!(doc.file_count, 2);
         assert_eq!(doc.total_bytes, 5 + 4);
         assert_eq!(

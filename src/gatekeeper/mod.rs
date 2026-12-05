@@ -389,7 +389,10 @@ pub fn verify_ctrt(envelope: &[u8]) -> Result<CtrtWitness, Refusal> {
     subject.copy_from_slice(&envelope[CTRT_OFF_SUBJECT..CTRT_OFF_ARTIFACT]);
     artifact.copy_from_slice(&envelope[CTRT_OFF_ARTIFACT..CTRT_OFF_ISSUER]);
     issuer.copy_from_slice(&envelope[CTRT_OFF_ISSUER..CTRT_OFF_EPOCH]);
-    if ![&subject, &artifact, &issuer].iter().all(|f| is_lower_hex64(f)) {
+    if ![&subject, &artifact, &issuer]
+        .iter()
+        .all(|f| is_lower_hex64(f))
+    {
         return Err(Refusal::FieldFormat);
     }
     let epoch = read_u64_be(envelope, CTRT_OFF_EPOCH);
@@ -397,7 +400,10 @@ pub fn verify_ctrt(envelope: &[u8]) -> Result<CtrtWitness, Refusal> {
         return Err(Refusal::EpochUnset);
     }
     let sequence = read_u64_be(envelope, CTRT_OFF_SEQUENCE);
-    if envelope[CTRT_OFF_RESERVED..CTRT_SEALED].iter().any(|&b| b != 0) {
+    if envelope[CTRT_OFF_RESERVED..CTRT_SEALED]
+        .iter()
+        .any(|&b| b != 0)
+    {
         return Err(Refusal::Reserved);
     }
     let mut seal = [0u8; 32];
@@ -451,7 +457,10 @@ pub fn verify_pccf(envelope: &[u8]) -> Result<PccfWitness, Refusal> {
     }
     let sequence = read_u64_be(envelope, PCCF_OFF_SEQUENCE);
     let outcome = read_u32_be(envelope, PCCF_OFF_OUTCOME);
-    if envelope[PCCF_OFF_RESERVED..PCCF_SEALED].iter().any(|&b| b != 0) {
+    if envelope[PCCF_OFF_RESERVED..PCCF_SEALED]
+        .iter()
+        .any(|&b| b != 0)
+    {
         return Err(Refusal::Reserved);
     }
     let mut seal = [0u8; 32];
@@ -658,7 +667,10 @@ impl PackError {
 /// # Errors
 /// [`Refusal::PackId`] on an invalid pack id; [`Refusal::PackEmpty`] on zero
 /// entries.
-pub fn build_pack_manifest(pack_id: &str, entries: &[PackEntry]) -> Result<serde_json::Value, Refusal> {
+pub fn build_pack_manifest(
+    pack_id: &str,
+    entries: &[PackEntry],
+) -> Result<serde_json::Value, Refusal> {
     if !pack_id_valid(pack_id) {
         return Err(Refusal::PackId);
     }
@@ -718,11 +730,14 @@ pub fn build_pack_manifest(pack_id: &str, entries: &[PackEntry]) -> Result<serde
 /// # Errors
 /// [`PackError::Witness`] when the envelope at an index fails verification;
 /// [`PackError::Pack`] when a pack-level gate refuses.
-pub fn package_witnesses(pack_id: &str, envelopes: &[&[u8]]) -> Result<serde_json::Value, PackError> {
+pub fn package_witnesses(
+    pack_id: &str,
+    envelopes: &[&[u8]],
+) -> Result<serde_json::Value, PackError> {
     let mut entries = Vec::with_capacity(envelopes.len());
     for (index, envelope) in envelopes.iter().enumerate() {
-        let verdict = verify_witness(envelope)
-            .map_err(|reason| PackError::Witness { index, reason })?;
+        let verdict =
+            verify_witness(envelope).map_err(|reason| PackError::Witness { index, reason })?;
         entries.push(PackEntry::from_verdict(&verdict));
     }
     build_pack_manifest(pack_id, &entries).map_err(PackError::Pack)
@@ -837,7 +852,7 @@ mod tests {
     }
 
     #[test]
-    const fn format_lengths_are_pinned() {
+    fn format_lengths_are_pinned() {
         // The wire contract: 352 and 736, no drift.
         let _ = CTRT_LEN; // const-context use; values asserted below at runtime
     }
@@ -859,7 +874,10 @@ mod tests {
         assert_eq!(witness.sequence, 42);
         assert_eq!(witness.seal_hex().len(), 64);
         // The seal independently re-derives from the sealed prefix.
-        assert_eq!(witness.seal, *blake3::hash(&envelope[..CTRT_SEALED]).as_bytes());
+        assert_eq!(
+            witness.seal,
+            *blake3::hash(&envelope[..CTRT_SEALED]).as_bytes()
+        );
     }
 
     #[test]
@@ -875,7 +893,10 @@ mod tests {
         assert_eq!(witness.sequence, 9);
         assert_eq!(witness.outcome, OUTCOME_CONFORMANT);
         assert!(witness.outcome_is_conformant());
-        assert_eq!(witness.seal, *blake3::hash(&envelope[..PCCF_SEALED]).as_bytes());
+        assert_eq!(
+            witness.seal,
+            *blake3::hash(&envelope[..PCCF_SEALED]).as_bytes()
+        );
     }
 
     #[test]
@@ -920,17 +941,19 @@ mod tests {
         // A different valid frame0 (different case bytes) carries a different
         // seal, so the child's link no longer names it — chain drift is
         // detectable from frame 1 alone.
-        let other_frame0 = verify_pccf(&build_pccf(
-            &hex64(3),
-            &hex64(4),
-            &GENESIS_PARENT,
-            &hex64(7), // different case than hex64(6)
-            1,
-            1000,
-            0,
-            OUTCOME_CONFORMANT,
+        let other_frame0 = verify_pccf(
+            &build_pccf(
+                &hex64(3),
+                &hex64(4),
+                &GENESIS_PARENT,
+                &hex64(7), // different case than hex64(6)
+                1,
+                1000,
+                0,
+                OUTCOME_CONFORMANT,
+            )
+            .expect("other frame0 builds"),
         )
-        .expect("other frame0 builds"))
         .expect("other frame0 verifies");
         assert_ne!(other_frame0.seal_hex(), frame1.parent_hex());
     }
@@ -954,11 +977,17 @@ mod tests {
     #[test]
     fn wrong_length_refuses_as_length_never_kind_unknown() {
         assert_eq!(verify_witness(&[]), Err(Refusal::Length));
-        assert_eq!(verify_witness(&valid_ctrt(1000, 1)[..351]), Err(Refusal::Length));
+        assert_eq!(
+            verify_witness(&valid_ctrt(1000, 1)[..351]),
+            Err(Refusal::Length)
+        );
         let mut extended = valid_ctrt(1000, 1).to_vec();
         extended.push(0);
         assert_eq!(verify_witness(&extended), Err(Refusal::Length));
-        assert_eq!(verify_witness(&valid_pccf(1000, 1)[..735]), Err(Refusal::Length));
+        assert_eq!(
+            verify_witness(&valid_pccf(1000, 1)[..735]),
+            Err(Refusal::Length)
+        );
         assert_eq!(verify_ctrt(&[0u8; 100]), Err(Refusal::Length));
         assert_eq!(verify_pccf(&[0u8; 1000]), Err(Refusal::Length));
     }
@@ -967,7 +996,10 @@ mod tests {
     fn known_size_unknown_magic_refuses_as_kind_unknown() {
         assert_eq!(verify_witness(&[0u8; CTRT_LEN]), Err(Refusal::KindUnknown));
         assert_eq!(verify_witness(&[0u8; PCCF_LEN]), Err(Refusal::KindUnknown));
-        assert_eq!(verify_witness(b"XXXX".repeat(88).as_slice()), Err(Refusal::KindUnknown));
+        assert_eq!(
+            verify_witness(b"XXXX".repeat(88).as_slice()),
+            Err(Refusal::KindUnknown)
+        );
     }
 
     #[test]
@@ -1079,7 +1111,10 @@ mod tests {
     #[test]
     fn refusal_codes_use_the_house_vocabulary() {
         assert_eq!(Refusal::Length.code(), "REFUSED:GK_ENVELOPE_LENGTH");
-        assert_eq!(Refusal::KindUnknown.code(), "REFUSED:GK_ENVELOPE_KIND_UNKNOWN");
+        assert_eq!(
+            Refusal::KindUnknown.code(),
+            "REFUSED:GK_ENVELOPE_KIND_UNKNOWN"
+        );
         assert_eq!(Refusal::Seal.code(), "REFUSED:GK_ENVELOPE_SEAL_MISMATCH");
         assert_eq!(Refusal::PackEmpty.code(), "REFUSED:GK_PACK_EMPTY");
     }
@@ -1116,7 +1151,10 @@ mod tests {
             .keys()
             .map(String::as_str)
             .collect();
-        assert_eq!(keys, vec!["entries", "entry_count", "pack_digest", "pack_id", "schema"]);
+        assert_eq!(
+            keys,
+            vec!["entries", "entry_count", "pack_digest", "pack_id", "schema"]
+        );
     }
 
     #[test]
@@ -1126,7 +1164,10 @@ mod tests {
         let ct2 = valid_ctrt(1000, 3);
         let a = package_witnesses("p", &[&ct, &pc, &ct2]).expect("pack builds");
         let b = package_witnesses("p", &[&ct2, &pc, &ct]).expect("pack builds");
-        assert_eq!(a, b, "same witness set, different input order, same manifest");
+        assert_eq!(
+            a, b,
+            "same witness set, different input order, same manifest"
+        );
     }
 
     #[test]
@@ -1141,7 +1182,13 @@ mod tests {
     #[test]
     fn pack_id_gates_refuse_invalid_ids() {
         let ct = valid_ctrt(1000, 1);
-        for bad in ["", "has space", "slash/ed", "tab\tbed", &"x".repeat(MAX_PACK_ID_LEN + 1)] {
+        for bad in [
+            "",
+            "has space",
+            "slash/ed",
+            "tab\tbed",
+            &"x".repeat(MAX_PACK_ID_LEN + 1),
+        ] {
             assert_eq!(
                 package_witnesses(bad, &[&ct]),
                 Err(PackError::Pack(Refusal::PackId)),
@@ -1159,10 +1206,7 @@ mod tests {
             package_witnesses("p", &[]),
             Err(PackError::Pack(Refusal::PackEmpty))
         );
-        assert_eq!(
-            build_pack_manifest("p", &[]),
-            Err(Refusal::PackEmpty)
-        );
+        assert_eq!(build_pack_manifest("p", &[]), Err(Refusal::PackEmpty));
     }
 
     #[test]
