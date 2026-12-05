@@ -3,7 +3,6 @@
 //! `castle` library crate — the routes layer is never allowed to touch
 //! `castle::*` directly.
 
-use std::collections::BTreeSet;
 use std::fs;
 
 use castle::fortune5::{
@@ -12,10 +11,10 @@ use castle::fortune5::{
     ReplaySubject,
 };
 use castle::v26_8_18::{
-    a2a_agent_card, decode_seed_hex, dual_artifact_identity, execute_runtime_request,
+    a2a_agent_card, decode_seed_hex, execute_runtime_request,
     fortune5_adapter_catalog, manufacture_runtime_construct, mcp_tool_catalog, qualify_chaos,
-    qualify_crypto_profile, qualify_deployment, ChaosEvidence, CryptoProfile, DeploymentManifest,
-    RuntimeExecutionRequest, SignatureSuite, RELEASE_KIND, RELEASE_VERSION,
+    qualify_deployment, ChaosEvidence, DeploymentManifest,
+    RuntimeExecutionRequest, RELEASE_KIND, RELEASE_VERSION,
 };
 use clap_noun_verb::NounVerbError;
 use serde_json::{json, Value};
@@ -189,20 +188,6 @@ pub fn do_execute_handler(request_path: String, signing_key_path: String, key_id
         .map_err(|e| exec_err(format!("failed to build bounded DO runtime: {e}")))?;
     let summary = runtime.block_on(execute_runtime_request(&request, key_id, seed, &expected_construct_digest, now_epoch_ms)).map_err(exec_err)?;
     serde_json::to_value(summary).map_err(|e| exec_err(format!("failed to serialize DO summary: {e}")))
-}
-
-pub fn crypto_capabilities_handler() -> Result<Value> {
-    let profile = CryptoProfile {
-        required_identity_hashes: BTreeSet::from(["blake3-256".to_string(), "sha256".to_string()]),
-        accepted_signature_suites: BTreeSet::from([SignatureSuite::Ed25519]),
-        require_post_quantum: false,
-    };
-    let qualification = qualify_crypto_profile(&profile);
-    Ok(json!({
-        "release": RELEASE_VERSION,
-        "identity": dual_artifact_identity(format!("CASTLE:{RELEASE_VERSION}").as_bytes()),
-        "qualification": qualification,
-    }))
 }
 
 pub fn chaos_qualify_handler(evidence_path: String) -> Result<Value> {

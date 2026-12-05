@@ -2,7 +2,7 @@ mod common;
 use common::payments::*;
 
 use castle::payments::execute_rail::*;
-use castle::payments::rail::{RailActuator, RailInstruction};
+use castle::payments::rail::RailInstruction;
 #[path = "common/scripted_rail.rs"]
 mod scripted_rail;
 

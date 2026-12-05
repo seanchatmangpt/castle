@@ -456,7 +456,6 @@ mod tests {
     #[test]
     fn positive_then_absent_is_typed_contradiction_refusal() {
         let signing = SigningKey::from_bytes(&[7u8; 32]);
-        let store = trust();
         let ctx = issue_ctx();
         let bundle = positive_bundle(SUBJECT, PREDICATE, &ctx, &signing);
         let mut ledger = NegativeEvidenceLedger::default();
