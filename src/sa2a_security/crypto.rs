@@ -1,7 +1,6 @@
 use ed25519_dalek::{Signature as Ed25519Signature, VerifyingKey as Ed25519VerifyingKey};
 use ml_dsa::{MlDsa65, Signature as MlDsaSignature, Verifier as _, VerifyingKey as MlDsaVerifyingKey};
 use slh_dsa::{Shake128f, Signature as SlhDsaSignature, VerifyingKey as SlhDsaVerifyingKey};
-use slh_dsa::signature::Verifier as _;
 
 use super::{SecurityRefusal, SignatureAlgorithm};
 

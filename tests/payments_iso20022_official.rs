@@ -10,11 +10,11 @@ use std::path::PathBuf;
 use std::process::Command;
 
 const TS: &str = "2026-09-29T12:34:56Z";
-const DEFAULT_DIR: &str =
-    "/private/tmp/claude-501/-Users-sac-castle/62dd6f54-50cc-4146-9377-c4ca3cfee3bd/scratchpad/iso/xsd";
 
 fn xsd_dir() -> PathBuf {
-    PathBuf::from(std::env::var("CASTLE_ISO20022_XSD_DIR").unwrap_or_else(|_| DEFAULT_DIR.to_string()))
+    std::env::var("CASTLE_ISO20022_XSD_DIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(|_| PathBuf::from(format!("{}/target/iso20022-xsd", env!("CARGO_MANIFEST_DIR"))))
 }
 
 fn pinned_sha(name: &str) -> String {

@@ -326,7 +326,7 @@ fn zero_day_listener_turns_a_new_capability_fact_into_an_impacted_dependency_clo
 
 #[test]
 fn marketplace_generated_bindings_provide_architecture_components_and_default_goal_priorities() {
-    assert_eq!(castle::generated_components().count(), 10);
+    assert_eq!(castle::generated_components().count(), 11);
     let goals = castle::default_adversarial_goals();
     assert_eq!(goals.len(), 5);
     assert_eq!(goals[0].id, "unauthorized-authority");

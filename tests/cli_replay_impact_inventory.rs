@@ -94,15 +94,16 @@ fn impact_coverage_selects_the_minimal_pareto_prefix() {
     assert_eq!(keys, vec!["authority", "confidentiality"]);
 }
 
-/// `castle inventory components` lists all 10 marketplace-generated
+/// `castle inventory components` lists all 11 marketplace-generated
 /// architecture components.
 #[test]
-fn inventory_components_lists_all_ten_components() {
+fn inventory_components_lists_all_components() {
     let (ok, json, stderr) = run(&["inventory", "components", "--format", "json"]);
     assert!(ok, "castle inventory components exited non-zero: {stderr}");
-    assert_eq!(json["count"].as_u64(), Some(10));
+    assert_eq!(json["count"].as_u64(), Some(11));
     let components = json["components"].as_array().expect("components must be an array");
-    assert_eq!(components.len(), 10);
+    assert_eq!(components.len(), 11);
+    assert!(components.iter().any(|c| c["identifier"].as_str() == Some("GgenRDFControlPlane")));
     assert!(components.iter().any(|c| c["identifier"].as_str() == Some("DfCMGoalInversion")));
 }
 

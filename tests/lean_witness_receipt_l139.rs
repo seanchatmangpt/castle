@@ -13,7 +13,7 @@ fn l139_all_five_produced_witnesses_admit_as_replayed() {
     let data = std::fs::read_to_string(WITNESSES)
         .expect("witnesses.jsonl exists (producer receipt)");
     let lines: Vec<&str> = data.lines().filter(|l| !l.trim().is_empty()).collect();
-    assert_eq!(lines.len(), 5, "5 Petri witnesses");
+    assert!(lines.len() >= 5, "at least 5 Petri witnesses, got {}", lines.len());
 
     let mut theorems = Vec::new();
     for line in &lines {

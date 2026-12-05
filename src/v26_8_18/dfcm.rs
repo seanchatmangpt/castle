@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 use super::{
     dispatch_interface_intent, qualify_crypto_profile, qualify_deployment, qualify_pqc_runtime,
     AdapterBinding, CommandAdapterPolicy, CryptoProfile, DeploymentManifest, InterfaceIntent,
-    InterfaceOrigin, IntentMode, PqcRuntimeQualification, ProtocolDispatch, ReleaseStanding,
+    InterfaceOrigin, IntentMode, PqcRuntimeQualification, ReleaseStanding,
 };
 
 fn digest_ok(value: &str) -> bool {
