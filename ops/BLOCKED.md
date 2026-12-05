@@ -36,3 +36,14 @@ Human/host/external-only edges. Each item is recorded once.
   cargo test --manifest-path /Users/sac/castle/Cargo.toml --offline --locked --test castle -- --ignored --nocapture
   ```
 - **Rollback:** None (host runtime services only; ignored tests perform read-only observations).
+
+## B-CARGO-OFFLINE-CACHE: Host `~/.cargo/registry/cache` missing `56/271` lockfile crates (`exit 101` on `--offline --locked`)
+
+- **Observed error:** As of `HEAD d28df84` (post-`ce1bcc1` / `M Cargo.lock`), `cargo check --manifest-path /Users/sac/castle/Cargo.toml --offline --locked --lib --bins` and `cargo test --offline --locked --all-targets --no-fail-fast` fail immediately with `exit 101` (`error: failed to download atty v0.2.14` — `56` of `271` packages in `Cargo.lock` are absent from `~/.cargo/registry/cache/index.crates.io-1949cf8c6b5b557f`, including `atty-0.2.14`, `blake3-1.8.6`, `clap-4.6.6`, `clap-noun-verb-26.7.4`, `sha2-0.11.0`, `zeroize-1.9.0`, `syn-3.0.3`, `toml-1.1.6+spec-1.1.0`), and `crates/castle-ggen-rdf/Cargo.toml` fails `--offline --locked` with `error: failed to download Inflector v0.11.4`.
+- **Operator fix & verification command:** Populate the Cargo offline cache / vendor directory with online access (and resolve `M Cargo.lock`), then verify:
+  ```sh
+  cargo fetch --manifest-path /Users/sac/castle/Cargo.toml --locked
+  cargo fetch --manifest-path /Users/sac/castle/crates/castle-ggen-rdf/Cargo.toml --locked
+  CARGO_TARGET_DIR=/private/tmp/castle-check cargo test --manifest-path /Users/sac/castle/Cargo.toml --offline --locked --lib --bins
+  ```
+- **Rollback:** None (host Cargo registry cache only).

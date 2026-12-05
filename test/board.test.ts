@@ -5,6 +5,7 @@ import { blake3HexUtf8 } from "../src/blake3.ts";
 import { FORTUNE5_REQUIREMENTS } from "../src/fortune5.generated.ts";
 import type { Fortune5Qualification } from "../src/fortune5.ts";
 import {
+  BOARD_ADMISSION_REQUIREMENTS,
   issueEvidenceReceipt,
   verifyReceiptDag,
   admitEvidence,
@@ -605,19 +606,19 @@ test("qualifyFortune5Board admits ALIVE when enterprise and castle both qualify 
     ]),
   };
 
-  // These two metrics are not part of FORTUNE5_REQUIREMENTS; they are the
-  // hardcoded independent-assurance metrics that qualifyFortune5Board checks
-  // directly, so they must be supplied as additional evidence bundles.
-  const independentMetrics = ["independent_verifier_agreement_bps", "board_package_independent_assurance_passed"];
+  // These two metrics require independent-assurance receipts signed under
+  // independentAssuranceDomain rather than the primary castle assurance domain.
+  const independentMetrics = new Set(["independent_verifier_agreement_bps", "board_package_independent_assurance_passed"]);
 
   function buildEvidence(subject: string): EvidenceBundle[] {
-    const requirementBundles = FORTUNE5_REQUIREMENTS.map((requirement) => {
+    return BOARD_ADMISSION_REQUIREMENTS.map((requirement) => {
+      const isIndependent = independentMetrics.has(requirement.metric);
       const issueContext: ReceiptIssueContext = {
         policyDigest: "1".repeat(64),
         authorityDigest: "2".repeat(64),
-        keyId: primaryKeyId,
+        keyId: isIndependent ? independentKeyId : primaryKeyId,
         trustEpoch: 5,
-        assuranceDomain: castleAssuranceDomain,
+        assuranceDomain: isIndependent ? independentAssuranceDomain : castleAssuranceDomain,
       };
       return issueEvidenceReceipt(
         {
@@ -628,30 +629,9 @@ test("qualifyFortune5Board admits ALIVE when enterprise and castle both qualify 
           epistemicClass: "OBSERVED",
         },
         issueContext,
-        privateKeyPem,
+        isIndependent ? independentPrivateKeyPem : privateKeyPem,
       );
     });
-    const independentBundles = independentMetrics.map((metric) => {
-      const issueContext: ReceiptIssueContext = {
-        policyDigest: "1".repeat(64),
-        authorityDigest: "2".repeat(64),
-        keyId: independentKeyId,
-        trustEpoch: 5,
-        assuranceDomain: independentAssuranceDomain,
-      };
-      return issueEvidenceReceipt(
-        {
-          metric,
-          value: true,
-          subject,
-          observedAt,
-          epistemicClass: "OBSERVED",
-        },
-        issueContext,
-        independentPrivateKeyPem,
-      );
-    });
-    return [...requirementBundles, ...independentBundles];
   }
 
   const enterpriseEvidence = buildEvidence("castle:enterprise:board-test");
@@ -710,7 +690,7 @@ test("qualifyFortune5Board refuses when independent-assurance metrics are not re
       trustEpoch: 5,
       assuranceDomain: castleAssuranceDomain,
     };
-    return FORTUNE5_REQUIREMENTS.map((requirement) =>
+    return BOARD_ADMISSION_REQUIREMENTS.map((requirement) =>
       issueEvidenceReceipt(
         {
           metric: requirement.metric,
@@ -1120,7 +1100,7 @@ test("buildBoardPackage: on a valid ALIVE BoardAdmission returns a BoardPackage 
   const generatedAt = new Date().toISOString();
   const pkg = buildBoardPackage(admission, generatedAt, 2, 1);
   assert.strictEqual(pkg.profile, "CASTLE_FORTUNE5_BOARD_V1");
-  assert.strictEqual(pkg.controlCount, FORTUNE5_REQUIREMENTS.length);
+  assert.strictEqual(pkg.controlCount, BOARD_ADMISSION_REQUIREMENTS.length);
   assert.strictEqual(pkg.enterpriseSubject, "enterprise-subject");
   assert.strictEqual(pkg.castleSubject, "castle-subject");
   assert.strictEqual(pkg.enterpriseStanding, "ALIVE");
@@ -1131,6 +1111,6 @@ test("buildBoardPackage: on a valid ALIVE BoardAdmission returns a BoardPackage 
   assert.ok(typeof pkg.evidenceDigest === "string" && pkg.evidenceDigest.length > 0);
 });
 
-test("boardRequirements: returns the same array as FORTUNE5_REQUIREMENTS", () => {
-  assert.strictEqual(boardRequirements(), FORTUNE5_REQUIREMENTS);
+test("boardRequirements: returns the same array as BOARD_ADMISSION_REQUIREMENTS", () => {
+  assert.strictEqual(boardRequirements(), BOARD_ADMISSION_REQUIREMENTS);
 });
