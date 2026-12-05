@@ -14,9 +14,13 @@
 //! `[redaction_court].require_public_anonymize`) and omit BrandTheme-only
 //! `[meta]` / `primitive` / `semantic` / `component` / `extensions.ggen` tables.
 //! Intentional twin drift: `tokens.typography.scale_body_px` stays ≥24 (LinkedIn
-//! carousel court); SoT BrandTheme body is 18. Unknown SoT tables are ignored
-//! on parse (no `deny_unknown_fields`). Policy actuation reads top-level
-//! `[redaction_court]` only; `[messaging.redaction_court]` is the GTM mirror.
+//! carousel court); SoT BrandTheme body is 18. All manifest structs enforce
+//! `#[serde(deny_unknown_fields)]` while explicitly admitting the known
+//! BrandTheme-only SoT tables (`[meta]`, `primitive`, `semantic`, `component`,
+//! `extensions.ggen`) so unrecognized schemas / mismatched keys fail closed
+//! instead of silently falling back to Fourth Watch defaults. Policy actuation
+//! reads top-level `[redaction_court]` only; `[messaging.redaction_court]` is
+//! the GTM mirror.
 #![forbid(unsafe_code)]
 
 use serde::Deserialize;
@@ -26,6 +30,7 @@ use super::anonymize::{require_public_anonymize, AnonymizeRefusal, RedactionPoli
 
 /// Top-level brand identity.
 #[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct BrandIdentity {
     pub id: String,
     pub name: String,
@@ -42,6 +47,7 @@ pub struct BrandIdentity {
 
 /// Sentinel / Steward / Shepherd triad copy.
 #[derive(Debug, Clone, PartialEq, Deserialize, Default)]
+#[serde(deny_unknown_fields)]
 pub struct MessagingTriad {
     pub sentinel: Option<String>,
     pub steward: Option<String>,
@@ -49,6 +55,7 @@ pub struct MessagingTriad {
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize, Default)]
+#[serde(deny_unknown_fields)]
 pub struct MessagingVoice {
     pub register: Option<String>,
     #[serde(default)]
@@ -57,6 +64,7 @@ pub struct MessagingVoice {
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize, Default)]
+#[serde(deny_unknown_fields)]
 pub struct MessagingCta {
     pub featured_host: Option<String>,
     pub featured_path: Option<String>,
@@ -70,6 +78,7 @@ pub struct MessagingCta {
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize, Default)]
+#[serde(deny_unknown_fields)]
 pub struct MessagingCommercial {
     pub custom_redline_duty_usd: Option<u64>,
     pub weekly_cell_usd: Option<u64>,
@@ -80,6 +89,7 @@ pub struct MessagingCommercial {
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize, Default)]
+#[serde(deny_unknown_fields)]
 pub struct Messaging {
     #[serde(default)]
     pub triad: MessagingTriad,
@@ -96,6 +106,7 @@ pub struct Messaging {
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize, Default)]
+#[serde(deny_unknown_fields)]
 pub struct RedactionCourtToml {
     #[serde(default = "default_true")]
     pub forbid_private_client_names: bool,
@@ -116,6 +127,7 @@ pub struct RedactionCourtToml {
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize, Default)]
+#[serde(deny_unknown_fields)]
 pub struct HonestyExtensions {
     pub webgpu_120hz_status: Option<String>,
     pub zero_dom_status: Option<String>,
@@ -131,9 +143,15 @@ pub struct HonestyExtensions {
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize, Default)]
+#[serde(deny_unknown_fields)]
 pub struct BrandExtensions {
     #[serde(default)]
     pub honesty: HonestyExtensions,
+    /// BrandTheme-only SoT extension namespace (`[extensions.ggen.*]`); admitted
+    /// explicitly so `deny_unknown_fields` still rejects unrecognized extensions.
+    #[serde(default)]
+    #[allow(dead_code)]
+    ggen: Option<toml::Table>,
 }
 
 fn default_true() -> bool {
@@ -142,6 +160,7 @@ fn default_true() -> bool {
 
 /// DTCG-ish `{ value = "…", type = "…" }` leaf used by color/type/spacing tables.
 #[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct TokenLeaf {
     pub value: toml::Value,
     #[serde(rename = "type")]
@@ -150,6 +169,7 @@ pub struct TokenLeaf {
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize, Default)]
+#[serde(deny_unknown_fields)]
 pub struct ColorTokens {
     pub bg_obsidian: Option<TokenLeaf>,
     pub bg_slate: Option<TokenLeaf>,
@@ -163,6 +183,7 @@ pub struct ColorTokens {
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize, Default)]
+#[serde(deny_unknown_fields)]
 pub struct DtcgMeta {
     pub spec_version: Option<String>,
     pub surface_target: Option<String>,
@@ -170,6 +191,7 @@ pub struct DtcgMeta {
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize, Default)]
+#[serde(deny_unknown_fields)]
 pub struct TypographyTokens {
     pub font_display: Option<TokenLeaf>,
     pub font_mono: Option<TokenLeaf>,
@@ -181,6 +203,7 @@ pub struct TypographyTokens {
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize, Default)]
+#[serde(deny_unknown_fields)]
 pub struct SpacingTokens {
     pub unit_px: Option<TokenLeaf>,
     pub touch_target_min_px: Option<TokenLeaf>,
@@ -191,6 +214,7 @@ pub struct SpacingTokens {
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize, Default)]
+#[serde(deny_unknown_fields)]
 pub struct Tokens {
     #[serde(default)]
     pub dtcg: DtcgMeta,
@@ -204,6 +228,7 @@ pub struct Tokens {
 
 /// Full Fourth Watch brand manifest.
 #[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct BrandManifest {
     pub brand: BrandIdentity,
     #[serde(default)]
@@ -214,6 +239,20 @@ pub struct BrandManifest {
     pub extensions: BrandExtensions,
     #[serde(default)]
     pub tokens: Tokens,
+    /// BrandTheme-only SoT tables (`[meta]`, `primitive`, `semantic`, `component`);
+    /// admitted explicitly so `deny_unknown_fields` still rejects unknown schemas.
+    #[serde(default)]
+    #[allow(dead_code)]
+    meta: Option<toml::Table>,
+    #[serde(default)]
+    #[allow(dead_code)]
+    primitive: Option<toml::Table>,
+    #[serde(default)]
+    #[allow(dead_code)]
+    semantic: Option<toml::Table>,
+    #[serde(default)]
+    #[allow(dead_code)]
+    component: Option<toml::Table>,
 }
 
 /// Typed brand load failure.
@@ -614,5 +653,114 @@ safe_margin_px = { value = 72, type = "dimension" }
             header.contains("Dual-surface") || header.contains("dual-surface"),
             "twin header must document dual-surface LinkedIn ≥24 vs SoT UI 18"
         );
+    }
+
+    #[test]
+    fn refuses_unknown_and_mismatched_brand_manifest_keys() {
+        let mismatched_triad_and_tokens = r##"
+[brand]
+id = "other-house"
+name = "Other House"
+front_door = "front-door-2"
+
+[messaging.triad]
+patronage = "Other triad copy"
+
+[tokens.color]
+bg_linen = { value = "#FAF7F2", type = "color" }
+"##;
+        let err = BrandManifest::parse_toml(mismatched_triad_and_tokens)
+            .expect_err("mismatched brand keys must fail closed instead of falling back");
+        assert!(
+            err.to_string()
+                .starts_with("REFUSED_BRAND: invalid brand.toml:"),
+            "expected REFUSED_BRAND parse failure, got {err}"
+        );
+        assert!(
+            err.detail.contains("unknown field"),
+            "detail must surface unknown field error: {}",
+            err.detail
+        );
+
+        let unknown_top_level = r#"
+[brand]
+id = "fourth-watch"
+name = "Fourth Watch"
+
+[unrecognized_section]
+flag = true
+"#;
+        let top_err = BrandManifest::parse_toml(unknown_top_level)
+            .expect_err("unknown top-level table must fail closed");
+        assert!(
+            top_err.detail.contains("unknown field"),
+            "expected unknown field for unrecognized top-level table: {}",
+            top_err.detail
+        );
+
+        let unknown_triad = r#"
+[brand]
+id = "fourth-watch"
+name = "Fourth Watch"
+
+[messaging.triad]
+patronage = "No silent fallback to Fourth Watch defaults"
+"#;
+        let triad_err = BrandManifest::parse_toml(unknown_triad)
+            .expect_err("mismatched messaging.triad key must fail closed");
+        assert!(
+            triad_err.detail.contains("unknown field"),
+            "expected unknown field for mismatched triad: {}",
+            triad_err.detail
+        );
+
+        let unknown_color = r##"
+[brand]
+id = "fourth-watch"
+name = "Fourth Watch"
+
+[tokens.color]
+bg_linen = { value = "#FAF7F2", type = "color" }
+"##;
+        let color_err = BrandManifest::parse_toml(unknown_color)
+            .expect_err("mismatched tokens.color key must fail closed");
+        assert!(
+            color_err.detail.contains("unknown field"),
+            "expected unknown field for mismatched color token: {}",
+            color_err.detail
+        );
+
+        let unknown_extension = r#"
+[brand]
+id = "fourth-watch"
+name = "Fourth Watch"
+
+[extensions.other]
+gate_lock = "unrecognized"
+"#;
+        let ext_err = BrandManifest::parse_toml(unknown_extension)
+            .expect_err("unrecognized extensions namespace must fail closed");
+        assert!(
+            ext_err.detail.contains("unknown field"),
+            "expected unknown field for unrecognized extension table: {}",
+            ext_err.detail
+        );
+
+        let cindycat_path = Path::new("brands/cindycat.brand.toml");
+        if cindycat_path.is_file() {
+            let cindy_err = BrandManifest::load_path(cindycat_path)
+                .expect_err("cindycat.brand.toml schema must fail closed");
+            assert!(
+                cindy_err
+                    .to_string()
+                    .starts_with("REFUSED_BRAND: invalid brand.toml:"),
+                "cindycat refusal must be REFUSED_BRAND parse error, got {cindy_err}"
+            );
+            assert!(
+                cindy_err.detail.contains("unknown field"),
+                "cindycat refusal must report unknown field: {}",
+                cindy_err.detail
+            );
+        }
     }
 }
